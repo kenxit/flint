@@ -6,385 +6,716 @@
   <title>Flint 1.0 — Windows</title>
   <style>
     :root {
-      --glass: rgba(24, 28, 40, 0.56);
-      --glass-strong: rgba(16, 19, 28, 0.78);
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.78);
+      --panel: rgba(20, 24, 36, 0.86);
+      --panel-strong: rgba(14, 17, 26, 0.94);
+      --panel-soft: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-hi: rgba(255, 255, 255, 0.24);
+      --text: #f8fafc;
+      --muted: #b6c0d4;
       --sky: #2997ff;
       --blue: #0071e3;
-      --spark: #34c759;
+      --green: #34c759;
+      --orange: #ff9f0a;
+      --red: #ff453a;
+      --purple: #bf5af2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif;
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--text);
       height: 100vh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(circle at 14% 18%, rgba(41, 151, 255, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 82% 24%, rgba(255, 138, 76, 0.22) 0%, transparent 48%),
-        radial-gradient(circle at 50% 90%, rgba(52, 199, 89, 0.16) 0%, transparent 50%),
-        linear-gradient(145deg, #0b0f1a 0%, #141726 50%, #090b12 100%);
+        radial-gradient(circle at 12% 16%, rgba(41, 151, 255, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 86% 20%, rgba(191, 90, 242, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(52, 199, 89, 0.16) 0%, transparent 50%),
+        linear-gradient(145deg, #090d16 0%, #121728 52%, #080a10 100%);
       user-select: none;
     }
+    body.wp-midnight {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 113, 227, 0.24) 0%, transparent 50%),
+        linear-gradient(150deg, #04060c 0%, #0b1120 60%, #05070d 100%);
+    }
+    body.wp-sunset {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 115, 72, 0.3) 0%, transparent 48%),
+        radial-gradient(circle at 82% 75%, rgba(168, 85, 247, 0.25) 0%, transparent 50%),
+        linear-gradient(145deg, #160c18 0%, #1d1226 55%, #0c0a14 100%);
+    }
+    body.wp-emerald {
+      background:
+        radial-gradient(circle at 15% 22%, rgba(16, 185, 129, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 80% 25%, rgba(14, 165, 233, 0.22) 0%, transparent 46%),
+        linear-gradient(145deg, #061412 0%, #0b1d22 55%, #070d12 100%);
+    }
 
-    /* macOS-Style Floating Top Bar */
+    /* Fast Boot Splash */
+    #bootSplash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #070a12;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.35s ease;
+    }
+    #bootSplash.hide { opacity: 0; pointer-events: none; }
+    #bootSplash img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 113, 227, 0.45); }
+    #bootSplash span { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+
+    /* Top Bar */
     .topbar {
-      height: 46px;
+      height: 48px;
       margin: 10px 18px 0;
       padding: 0 14px;
-      border-radius: 15px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(26px) saturate(160%);
+      border-radius: 14px;
+      background: var(--panel-strong);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      gap: 12px;
+      flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14px; }
-    .brand img { width: 24px; height: 24px; border-radius: 7px; box-shadow: 0 2px 8px rgba(0,113,227,0.4); }
-    .mode-pills { display: flex; gap: 4px; background: rgba(255,255,255,0.06); padding: 3px; border-radius: 11px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+    .brand img { width: 24px; height: 24px; border-radius: 7px; }
+    .mode-pills { display: flex; gap: 4px; background: rgba(255,255,255,0.06); padding: 3px; border-radius: 10px; }
     .tab-btn {
       background: transparent; border: none; color: var(--muted);
-      padding: 5px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-      transition: all 0.18s ease;
+      padding: 6px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .tab-btn.active { background: #fff; color: #111; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-    .hotbar { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { background: #fff; color: #0f172a; }
+    .hotbar { display: flex; align-items: center; gap: 8px; font-size: 13px; }
     .hot-pill {
-      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.09); border: 1px solid var(--border);
       color: #fff; padding: 5px 11px; border-radius: 99px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px;
     }
     .hot-pill:hover { background: rgba(255,255,255,0.16); }
-    .hot-power { background: rgba(255, 69, 58, 0.22); border-color: rgba(255, 69, 58, 0.4); color: #ff6961; }
+    .hot-power { background: rgba(255, 69, 58, 0.22); border-color: rgba(255, 69, 58, 0.45); color: #ff7b72; }
 
-    /* Workspace Container */
+    /* Main Scroll Area */
     .main {
       flex: 1;
       overflow-y: auto;
-      padding: 26px 40px 92px;
-      max-width: 1240px;
+      padding: 22px 34px 96px;
+      max-width: 1320px;
       width: 100%;
       margin: 0 auto;
     }
-    .hero-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-    .hero-row h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.025em; }
-    .hero-row p { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+    .main::-webkit-scrollbar { width: 8px; }
+    .main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+
+    .hero-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+    .hero-row h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
+    .hero-row p { color: var(--muted); font-size: 14.5px; margin-top: 3px; }
     .status-chip {
-      background: rgba(52, 199, 89, 0.16); border: 1px solid rgba(52, 199, 89, 0.35);
-      color: #63e282; padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+      background: rgba(52, 199, 89, 0.16); border: 1px solid rgba(52, 199, 89, 0.38);
+      color: #6ee794; padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
     }
 
-    /* Search Bar (macOS Flint Style) */
+    /* Search Bar */
     .search-bar {
       display: flex; align-items: center; gap: 12px;
-      background: rgba(14, 17, 26, 0.65); backdrop-filter: blur(22px);
-      border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
-      padding: 12px 18px; margin-bottom: 24px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.26);
+      background: var(--panel-strong);
+      border: 1px solid var(--border-hi); border-radius: 16px;
+      padding: 11px 16px; margin-bottom: 20px;
     }
     .search-bar input {
       flex: 1; background: none; border: none; color: #fff; font-size: 15px; outline: none;
     }
-    .search-bar input::placeholder { color: rgba(255,255,255,0.62); }
+    .search-bar input::placeholder { color: rgba(255,255,255,0.58); }
     .btn {
       background: linear-gradient(180deg, #1b88ff, #006be0); color: #fff; border: none;
-      border-radius: 11px; padding: 9px 18px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
+    .btn:hover { filter: brightness(1.08); }
     .btn-ghost {
       background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--border);
-      border-radius: 11px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
+    .btn-ghost:hover { background: rgba(255,255,255,0.18); }
 
-    /* macOS Gradient App Tiles */
-    .app-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; margin-bottom: 24px; }
+    /* 12 App Grid */
+    .app-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 22px; }
     .app-card {
-      background: var(--glass); backdrop-filter: blur(22px);
-      border: 1px solid var(--border); border-radius: 22px;
-      padding: 18px 10px 14px; text-align: center; cursor: pointer;
-      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background 0.18s;
+      background: var(--panel);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px 10px 13px; text-align: center; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
-    .app-card:hover { transform: translateY(-4px) scale(1.02); background: rgba(255,255,255,0.12); }
+    .app-card:hover { transform: translateY(-3px); border-color: var(--border-hi); background: rgba(34, 41, 60, 0.92); }
     .sq-icon {
-      width: 54px; height: 54px; border-radius: 16px; margin: 0 auto 10px;
+      width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 9px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 22px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.35);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3);
     }
-    .sq-icon svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .app-card span { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.92); }
+    .sq-icon svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .app-card span { font-size: 13px; font-weight: 600; color: #f1f5f9; display: block; }
 
-    /* Bottom Glass Widgets */
-    .widgets { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 18px; }
+    /* Cards & Grids */
+    .widgets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
     .card {
-      background: var(--glass); backdrop-filter: blur(26px);
-      border: 1px solid var(--border); border-radius: 22px; padding: 20px;
-      box-shadow: 0 16px 38px rgba(0,0,0,0.25);
+      background: var(--panel);
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .card-head h3 { font-size: 15px; font-weight: 700; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .card-head h3 { font-size: 16px; font-weight: 700; }
 
-    /* Activity Rings */
-    .rings { display: flex; justify-content: space-around; margin: 10px 0 14px; }
+    /* Rings */
+    .rings { display: flex; justify-content: space-around; margin: 6px 0 14px; }
     .ring-box { text-align: center; }
-    .ring-box span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+    .ring-box span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; font-weight: 600; }
     .ring-svg { width: 66px; height: 66px; transform: rotate(-90deg); }
 
-    .input {
-      width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border);
-      border-radius: 11px; padding: 10px 13px; color: #fff; font-size: 13.5px; margin-bottom: 10px; outline: none;
+    .input, textarea.input {
+      width: 100%; background: rgba(6, 9, 16, 0.65); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none;
+      font-family: inherit;
     }
+    .input:focus { border-color: var(--sky); }
     .list-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 13.5px;
     }
-    .sound-row { display: flex; gap: 8px; margin-top: 10px; }
+    .sound-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .sound-btn {
-      flex: 1; background: rgba(255,255,255,0.09); border: 1px solid var(--border); color: #fff;
-      border-radius: 11px; padding: 9px 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+      flex: 1; min-width: 82px; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff;
+      border-radius: 10px; padding: 9px 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
     .sound-btn.active { background: var(--blue); border-color: var(--sky); }
 
-    /* Floating macOS Bottom Dock */
+    /* Sub-app Header */
+    .sub-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sub-head h2 { font-size: 24px; font-weight: 700; }
+
+    /* Chat */
+    .chat-box { height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding-right: 4px; }
+    .bubble { max-width: 78%; padding: 11px 15px; border-radius: 16px; font-size: 14px; line-height: 1.5; user-select: text; }
+    .bubble.user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.ai { align-self: flex-start; background: rgba(255,255,255,0.09); border: 1px solid var(--border); color: #f1f5f9; border-bottom-left-radius: 4px; }
+
+    /* Calculator */
+    .calc-wrap { max-width: 340px; margin: 0 auto; }
+    .calc-screen {
+      background: rgba(5, 8, 15, 0.85); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 16px; text-align: right; font-size: 34px; font-weight: 700;
+      margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .cbtn {
+      height: 54px; border-radius: 13px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.09); color: #fff; font-size: 18px; font-weight: 600; cursor: pointer;
+    }
+    .cbtn:hover { background: rgba(255,255,255,0.18); }
+    .cbtn.op { background: rgba(255, 159, 10, 0.85); border-color: transparent; color: #fff; }
+    .cbtn.fn { background: rgba(255,255,255,0.2); }
+
+    /* Settings Sidebar Layout */
+    .settings-layout { display: grid; grid-template-columns: 230px 1fr; gap: 16px; }
+    .set-nav { display: flex; flex-direction: column; gap: 6px; }
+    .set-btn {
+      text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 10px 13px; border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .set-btn.active { background: var(--blue); color: #fff; }
+    .set-btn:hover:not(.active) { background: rgba(255,255,255,0.07); color: #fff; }
+    .wp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    .wp-tile {
+      height: 76px; border-radius: 13px; border: 2px solid var(--border); cursor: pointer;
+      display: flex; align-items: flex-end; padding: 8px 10px; font-size: 12.5px; font-weight: 700;
+    }
+    .wp-tile.active { border-color: var(--sky); }
+
+    /* Spotlight Overlay (Ctrl+K) */
+    #spotlight {
+      position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, 0.58);
+      display: none; align-items: flex-start; justify-content: center; padding-top: 14vh;
+    }
+    #spotlight.open { display: flex; }
+    .spot-box {
+      width: 92%; max-width: 580px; background: #131826; border: 1px solid var(--border-hi);
+      border-radius: 18px; padding: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+    }
+    .spot-box input {
+      width: 100%; background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 16px; outline: none;
+    }
+    .spot-results { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+    .spot-item {
+      padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.05);
+      cursor: pointer; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;
+    }
+    .spot-item:hover { background: var(--blue); }
+
+    /* Bottom Dock */
     .dock-wrap {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      background: rgba(20, 24, 34, 0.72); backdrop-filter: blur(28px);
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 22px;
-      padding: 8px 14px; display: flex; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      background: var(--panel-strong);
+      border: 1px solid var(--border-hi); border-radius: 20px;
+      padding: 8px 14px; display: flex; gap: 9px; box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+      z-index: 500;
     }
     .dock-item {
       width: 44px; height: 44px; border-radius: 13px; border: none; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      transition: transform 0.16s ease;
+      transition: transform 0.14s ease;
     }
-    .dock-item:hover { transform: translateY(-6px) scale(1.12); }
+    .dock-item:hover { transform: translateY(-5px) scale(1.08); }
     .dock-item svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
 
     .view { display: none; }
     .view.active { display: block; }
-    @media (max-width: 1020px) { .app-row { grid-template-columns: repeat(4, 1fr); } .widgets { grid-template-columns: 1fr; } }
+    @media (max-width: 1040px) {
+      .app-row { grid-template-columns: repeat(4, 1fr); }
+      .widgets, .grid-2, .settings-layout { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
+  <div id="bootSplash">
+    <img src="flint-logo.png" alt="Flint" onerror="this.style.display='none'" />
+    <span>Flint 1.0</span>
+  </div>
+
+  <!-- Top Bar -->
   <div class="topbar">
-    <div class="brand">
-      <img src="flint-logo.png" alt="Flint" />
+    <div class="brand" onclick="openApp('home')">
+      <img src="flint-logo.png" alt="Flint" onerror="this.style.display='none'" />
       <span>Flint</span>
     </div>
     <div class="mode-pills">
-      <button class="tab-btn active" onclick="showView('home', this)">Home</button>
-      <button class="tab-btn" onclick="showView('notes', this)">Cloud Notes</button>
-      <button class="tab-btn" onclick="showView('vault', this)">Vault</button>
-      <button class="tab-btn" onclick="showView('account', this)">Flint ID</button>
+      <button class="tab-btn active" data-app="home" onclick="openApp('home')">Pulpit</button>
+      <button class="tab-btn" data-app="ai" onclick="openApp('ai')">Asystent AI</button>
+      <button class="tab-btn" data-app="notes" onclick="openApp('notes')">Notatki</button>
+      <button class="tab-btn" data-app="files" onclick="openApp('files')">Pliki</button>
+      <button class="tab-btn" data-app="vault" onclick="openApp('vault')">Sejf</button>
+      <button class="tab-btn" data-app="settings" onclick="openApp('settings')">Ustawienia</button>
     </div>
     <div class="hotbar">
-      <button class="hot-pill" onclick="toggleSound('rain', document.getElementById('sndRain'))">Focus Audio</button>
+      <button class="hot-pill" onclick="openSpotlight()">Ctrl+K</button>
+      <button class="hot-pill" id="topSoundBtn" onclick="toggleSound('rain')">Focus</button>
       <span class="hot-pill" id="topBatt">100%</span>
       <span class="hot-pill" id="clockPill">--:--</span>
-      <button class="hot-pill" title="Fullscreen (F11)" onclick="toggleFS()">&#x26F6;</button>
+      <button class="hot-pill" title="Pełny ekran (F11)" onclick="toggleFS()">&#x26F6;</button>
       <button class="hot-pill hot-power" title="Zamknij Flint" onclick="quitFlint()">&#x23FB;</button>
     </div>
   </div>
 
   <div class="main">
-    <!-- HOME VIEW -->
+    <!-- 1. HOME -->
     <div id="view-home" class="view active">
       <div class="hero-row">
         <div>
           <h1 id="greetingTitle">Dobry wieczór</h1>
-          <p>Twój osobisty system Flint na Windows — wszystko działa płynnie i synchronizuje się z Flint Cloud.</p>
+          <p>Pełny ekosystem Flint na Windows — 12 aplikacji, szybkie wyszukiwanie Ctrl+K i synchronizacja z Flint Cloud.</p>
         </div>
-        <div class="status-chip" id="hostChip">● Windows PC · Online</div>
+        <div class="status-chip" id="hostChip">● Windows PC · Gotowy</div>
       </div>
 
       <div class="search-bar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="quickInput" placeholder="Wpisz obliczenie (np. 15*24), komendę (rain, notes, vault) lub zapytaj Flinta..." onkeydown="if(event.key==='Enter') runQuick()" />
+        <input id="quickInput" placeholder="Wpisz obliczenie (np. 15*24), nazwę aplikacji (kalkulator, pliki, pogoda) lub pytanie..." onkeydown="if(event.key==='Enter') runQuick()" />
         <button class="btn" onclick="runQuick()">Uruchom</button>
       </div>
-      <div id="quickOut" style="display:none;margin:-14px 0 18px;padding:11px 16px;border-radius:14px;background:rgba(52,199,89,0.16);border:1px solid rgba(52,199,89,0.35);font-size:14px;color:#d2f9dc;"></div>
+      <div id="quickOut" style="display:none;margin:-12px 0 18px;padding:12px 16px;border-radius:14px;background:rgba(52,199,89,0.16);border:1px solid rgba(52,199,89,0.38);font-size:14.5px;color:#d2f9dc;"></div>
 
+      <!-- 12 Everyday Apps -->
       <div class="app-row">
-        <div class="app-card" onclick="document.getElementById('quickInput').focus()">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#2dd4bf,#0ea5e9);"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></div>
-          <span>Assistant</span>
-        </div>
-        <div class="app-card" onclick="showView('notes', document.querySelectorAll('.tab-btn')[1])">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#fbbf24,#f97316);"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-          <span>Notes</span>
-        </div>
-        <div class="app-card" onclick="showView('vault', document.querySelectorAll('.tab-btn')[2])">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-          <span>Vault</span>
-        </div>
-        <div class="app-card" onclick="openWeb('https://flintos.app')">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#38bdf8,#0284c7);"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
-          <span>Browser</span>
-        </div>
-        <div class="app-card" onclick="showView('account', document.querySelectorAll('.tab-btn')[3])">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-          <span>Flint ID</span>
-        </div>
-        <div class="app-card" onclick="openWeb('https://flintos.app/pro')">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#f43f5e,#e11d48);"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-          <span>Flint Pro</span>
-        </div>
-        <div class="app-card" onclick="openWeb('https://flintos.app/os')">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#a855f7,#6366f1);"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-          <span>Flint OS</span>
-        </div>
-        <div class="app-card" onclick="toggleSound('rain', document.getElementById('sndRain'))">
-          <div class="sq-icon" style="background:linear-gradient(135deg,#64748b,#334155);"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
-          <span>Focus</span>
-        </div>
+        <div class="app-card" onclick="openApp('ai')"><div class="sq-icon" style="background:linear-gradient(135deg,#2dd4bf,#0ea5e9);"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></div><span>Asystent AI</span></div>
+        <div class="app-card" onclick="openApp('notes')"><div class="sq-icon" style="background:linear-gradient(135deg,#fbbf24,#f97316);"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span>Notatki</span></div>
+        <div class="app-card" onclick="openApp('tasks')"><div class="sq-icon" style="background:linear-gradient(135deg,#34d399,#059669);"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><span>Zadania</span></div>
+        <div class="app-card" onclick="openApp('vault')"><div class="sq-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><span>Sejf Haseł</span></div>
+        <div class="app-card" onclick="openApp('files')"><div class="sq-icon" style="background:linear-gradient(135deg,#38bdf8,#2563eb);"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><span>Pliki</span></div>
+        <div class="app-card" onclick="openApp('calc')"><div class="sq-icon" style="background:linear-gradient(135deg,#fb923c,#ea580c);"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg></div><span>Kalkulator</span></div>
+        <div class="app-card" onclick="openApp('timer')"><div class="sq-icon" style="background:linear-gradient(135deg,#f43f5e,#e11d48);"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg></div><span>Pomodoro</span></div>
+        <div class="app-card" onclick="openApp('weather')"><div class="sq-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);"><svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div><span>Pogoda</span></div>
+        <div class="app-card" onclick="openApp('focus')"><div class="sq-icon" style="background:linear-gradient(135deg,#a855f7,#7c3aed);"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div><span>Focus Audio</span></div>
+        <div class="app-card" onclick="openApp('monitor')"><div class="sq-icon" style="background:linear-gradient(135deg,#ec4899,#be185d);"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><span>Monitor PC</span></div>
+        <div class="app-card" onclick="openWeb('https://flintos.app')"><div class="sq-icon" style="background:linear-gradient(135deg,#06b6d4,#0369a1);"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div><span>flintos.app</span></div>
+        <div class="app-card" onclick="openApp('settings')"><div class="sq-icon" style="background:linear-gradient(135deg,#64748b,#334155);"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><span>Ustawienia</span></div>
       </div>
 
+      <!-- Home Widgets -->
       <div class="widgets">
         <div class="card">
-          <div class="card-head"><h3>Stan Komputera i Skupienie</h3></div>
+          <div class="card-head"><h3>Stan Komputera</h3><button class="btn-ghost" onclick="openApp('monitor')">Szczegóły</button></div>
           <div class="rings">
-            <div class="ring-box">
-              <svg class="ring-svg" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle id="ringBatt" cx="35" cy="35" r="28" stroke="#34c759" stroke-width="6" fill="none" stroke-dasharray="176" stroke-dashoffset="0" stroke-linecap="round"/></svg>
-              <span id="lblBatt">100% Bateria</span>
-            </div>
-            <div class="ring-box">
-              <svg class="ring-svg" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle id="ringRam" cx="35" cy="35" r="28" stroke="#2997ff" stroke-width="6" fill="none" stroke-dasharray="176" stroke-dashoffset="100" stroke-linecap="round"/></svg>
-              <span id="lblRam">42% Pamięć</span>
-            </div>
-            <div class="ring-box">
-              <svg class="ring-svg" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle id="ringCpu" cx="35" cy="35" r="28" stroke="#af52de" stroke-width="6" fill="none" stroke-dasharray="176" stroke-dashoffset="155" stroke-linecap="round"/></svg>
-              <span id="lblCpu">12% Procesor</span>
-            </div>
+            <div class="ring-box"><svg class="ring-svg" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle id="ringBatt" cx="35" cy="35" r="28" stroke="#34c759" stroke-width="6" fill="none" stroke-dasharray="176" stroke-dashoffset="0" stroke-linecap="round"/></svg><span id="lblBatt">100% Bateria</span></div>
+            <div class="ring-box"><svg class="ring-svg" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle id="ringRam" cx="35" cy="35" r="28" stroke="#2997ff" stroke-width="6" fill="none" stroke-dasharray="176" stroke-dashoffset="100" stroke-linecap="round"/></svg><span id="lblRam">40% RAM</span></div>
+            <div class="ring-box"><svg class="ring-svg" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle id="ringCpu" cx="35" cy="35" r="28" stroke="#bf5af2" stroke-width="6" fill="none" stroke-dasharray="176" stroke-dashoffset="155" stroke-linecap="round"/></svg><span id="lblCpu">10% CPU</span></div>
           </div>
           <div class="sound-row">
-            <button id="sndRain" class="sound-btn" onclick="toggleSound('rain', this)">Deszcz</button>
-            <button id="sndCafe" class="sound-btn" onclick="toggleSound('cafe', this)">Kawiarnia</button>
-            <button id="sndOcean" class="sound-btn" onclick="toggleSound('ocean', this)">Ocean</button>
+            <button class="sound-btn" data-snd="rain" onclick="toggleSound('rain')">Deszcz</button>
+            <button class="sound-btn" data-snd="cafe" onclick="toggleSound('cafe')">Kawiarnia</button>
+            <button class="sound-btn" data-snd="ocean" onclick="toggleSound('ocean')">Ocean</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-head"><h3>Zadania na dziś</h3></div>
+          <div class="card-head"><h3>Szybkie Zadania</h3><button class="btn-ghost" onclick="openApp('tasks')">Wszystkie</button></div>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input id="taskInput" class="input" style="margin:0;" placeholder="Dodaj zadanie..." onkeydown="if(event.key==='Enter') addTask()" />
-            <button class="btn" onclick="addTask()">Dodaj</button>
+            <input id="homeTaskInput" class="input" style="margin:0;" placeholder="Dodaj zadanie..." onkeydown="if(event.key==='Enter') addTask('homeTaskInput')" />
+            <button class="btn" onclick="addTask('homeTaskInput')">+</button>
           </div>
-          <div id="tasksList"></div>
+          <div id="homeTasksList"></div>
         </div>
 
         <div class="card">
-          <div class="card-head"><h3>Flint Cloud Sync</h3></div>
-          <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
-            Zaloguj się swoim <strong>Flint ID</strong>, aby Twoje notatki, sejf na hasła i licencja Pro synchronizowały się między Windowsem, Makiem i telefonem.
-          </p>
-          <button class="btn" style="width:100%;" onclick="showView('account', document.querySelectorAll('.tab-btn')[3])">Otwórz Flint ID &rarr;</button>
+          <div class="card-head"><h3>Pogoda i Flint ID</h3><button class="btn-ghost" onclick="openApp('settings')">Konto</button></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);padding:14px;border-radius:14px;margin-bottom:12px;">
+            <div>
+              <div style="font-size:13px;color:var(--muted);" id="homeWeatherCity">Ładowanie pogody...</div>
+              <div style="font-size:28px;font-weight:700;" id="homeWeatherTemp">--°C</div>
+            </div>
+            <div style="text-align:right;font-size:13px;color:var(--muted);" id="homeWeatherDesc">Sprawdzanie</div>
+          </div>
+          <div id="homeAuthStatus" style="font-size:13.5px;color:var(--muted);margin-bottom:10px;">Nie zalogowano do Flint Cloud.</div>
+          <button class="btn" style="width:100%;" onclick="openApp('settings')">Otwórz Flint ID i Ustawienia</button>
         </div>
       </div>
     </div>
 
-    <!-- CLOUD NOTES -->
+    <!-- 2. AI ASSISTANT -->
+    <div id="view-ai" class="view">
+      <div class="sub-head"><h2>Asystent AI Flint</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="card">
+        <div class="chat-box" id="chatBox"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn-ghost" onclick="sendAI('Wygeneruj silne hasło')">Wygeneruj hasło</button>
+          <button class="btn-ghost" onclick="sendAI('Jaki jest stan komputera?')">Stan PC</button>
+          <button class="btn-ghost" onclick="sendAI('Włącz deszcz')">Włącz deszcz</button>
+          <button class="btn-ghost" onclick="sendAI('256 * 128')">Policz 256*128</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="aiInput" class="input" style="margin:0;" placeholder="Napisz do Flinta..." onkeydown="if(event.key==='Enter') sendAI()" />
+          <button class="btn" onclick="sendAI()">Wyślij</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. CLOUD NOTES -->
     <div id="view-notes" class="view">
-      <div class="widgets" style="grid-template-columns:1fr 1.3fr;">
+      <div class="sub-head"><h2>Notatki (Lokalne + Flint Cloud)</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="grid-2">
         <div class="card">
-          <div class="card-head"><h3>Nowa notatka (Flint Cloud)</h3></div>
+          <div class="card-head"><h3>Nowa notatka</h3></div>
           <input id="noteTitle" class="input" placeholder="Tytuł notatki..." />
-          <textarea id="noteContent" class="input" rows="5" placeholder="Treść zsynchronizowana z Makiem, iPhonem i Flint OS..."></textarea>
-          <button class="btn" style="width:100%;" onclick="saveCloudNote()">Zapisz w chmurze</button>
+          <textarea id="noteContent" class="input" rows="7" placeholder="Zapisuje się od razu lokalnie i synchronizuje z Flint Cloud po zalogowaniu..."></textarea>
+          <button class="btn" style="width:100%;" onclick="saveNote()">Zapisz notatkę</button>
         </div>
         <div class="card">
-          <div class="card-head"><h3>Twoje notatki w chmurze</h3></div>
-          <div id="notesList"><p style="font-size:13px;color:var(--muted);">Zaloguj się w zakładce Flint ID, aby zsynchronizować notatki.</p></div>
+          <div class="card-head"><h3>Twoje notatki</h3><button class="btn-ghost" onclick="loadNotes()">Odśwież</button></div>
+          <div id="notesList"></div>
         </div>
       </div>
     </div>
 
-    <!-- VAULT -->
+    <!-- 4. TASKS -->
+    <div id="view-tasks" class="view">
+      <div class="sub-head"><h2>Zadania i Plan Dnia</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="card">
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input id="fullTaskInput" class="input" style="margin:0;" placeholder="Nowe zadanie do wykonania..." onkeydown="if(event.key==='Enter') addTask('fullTaskInput')" />
+          <button class="btn" onclick="addTask('fullTaskInput')">Dodaj</button>
+        </div>
+        <div id="fullTasksList"></div>
+      </div>
+    </div>
+
+    <!-- 5. VAULT -->
     <div id="view-vault" class="view">
-      <div class="widgets" style="grid-template-columns:1fr 1.3fr;">
+      <div class="sub-head"><h2>Flint Vault — Sejf Haseł</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="grid-2">
         <div class="card">
-          <div class="card-head"><h3>Dodaj hasło do Flint Vault</h3></div>
-          <input id="vSite" class="input" placeholder="Strona (np. github.com)" />
-          <input id="vUser" class="input" placeholder="Login / Email" />
-          <input id="vSecret" type="password" class="input" placeholder="Hasło" />
+          <div class="card-head"><h3>Nowy wpis w Sejfie</h3><button class="btn-ghost" onclick="fillGeneratedPass()">Generuj hasło</button></div>
+          <input id="vSite" class="input" placeholder="Strona / Aplikacja (np. github.com)" />
+          <input id="vUser" class="input" placeholder="Login lub Email" />
+          <input id="vSecret" type="text" class="input" placeholder="Hasło" />
           <button class="btn" style="width:100%;" onclick="saveVault()">Zapisz w Sejfie</button>
         </div>
         <div class="card">
-          <div class="card-head"><h3>Zapisane hasła</h3></div>
-          <div id="vaultList"><p style="font-size:13px;color:var(--muted);">Zaloguj się w zakładce Flint ID, aby zobaczyć sejf.</p></div>
+          <div class="card-head"><h3>Zapisane hasła</h3><button class="btn-ghost" onclick="loadVault()">Odśwież</button></div>
+          <div id="vaultList"></div>
         </div>
       </div>
     </div>
 
-    <!-- ACCOUNT -->
-    <div id="view-account" class="view">
-      <div class="widgets" style="grid-template-columns:1fr 1fr;">
+    <!-- 6. FILES (REAL WINDOWS EXPLORER) -->
+    <div id="view-files" class="view">
+      <div class="sub-head"><h2>Pliki na tym komputerze</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="btn-ghost" onclick="loadFiles('Desktop')">Pulpit</button>
+          <button class="btn-ghost" onclick="loadFiles('Documents')">Dokumenty</button>
+          <button class="btn-ghost" onclick="loadFiles('Downloads')">Pobrane</button>
+          <button class="btn-ghost" onclick="loadFiles('Pictures')">Obrazy</button>
+          <button class="btn-ghost" onclick="launchWinTool('explorer')">Otwórz Eksplorator Windows ↗</button>
+        </div>
+        <div id="filesPath" style="font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
+        <div id="filesList" style="max-height:420px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- 7. CALCULATOR -->
+    <div id="view-calc" class="view">
+      <div class="sub-head"><h2>Kalkulator</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="card calc-wrap">
+        <div class="calc-screen" id="calcScreen">0</div>
+        <div class="calc-grid">
+          <button class="cbtn fn" onclick="calcClear()">C</button>
+          <button class="cbtn fn" onclick="calcBack()">⌫</button>
+          <button class="cbtn fn" onclick="calcPush('%')">%</button>
+          <button class="cbtn op" onclick="calcPush('/')">÷</button>
+          <button class="cbtn" onclick="calcPush('7')">7</button>
+          <button class="cbtn" onclick="calcPush('8')">8</button>
+          <button class="cbtn" onclick="calcPush('9')">9</button>
+          <button class="cbtn op" onclick="calcPush('*')">×</button>
+          <button class="cbtn" onclick="calcPush('4')">4</button>
+          <button class="cbtn" onclick="calcPush('5')">5</button>
+          <button class="cbtn" onclick="calcPush('6')">6</button>
+          <button class="cbtn op" onclick="calcPush('-')">−</button>
+          <button class="cbtn" onclick="calcPush('1')">1</button>
+          <button class="cbtn" onclick="calcPush('2')">2</button>
+          <button class="cbtn" onclick="calcPush('3')">3</button>
+          <button class="cbtn op" onclick="calcPush('+')">+</button>
+          <button class="cbtn" style="grid-column:span 2;" onclick="calcPush('0')">0</button>
+          <button class="cbtn" onclick="calcPush('.')">.</button>
+          <button class="cbtn op" onclick="calcEval()">=</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. POMODORO & TIMER -->
+    <div id="view-timer" class="view">
+      <div class="sub-head"><h2>Zegar i Pomodoro</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="card" style="max-width:460px;margin:0 auto;text-align:center;">
+        <div style="font-size:14px;color:var(--muted);margin-bottom:6px;" id="pomoLabel">Sesja skupienia (25 min)</div>
+        <div style="font-size:64px;font-weight:700;letter-spacing:0.03em;margin:10px 0 18px;" id="pomoClock">25:00</div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:14px;">
+          <button class="btn" id="pomoToggleBtn" onclick="togglePomo()">Start</button>
+          <button class="btn-ghost" onclick="setPomo(25, 'Sesja skupienia (25 min)')">25 min</button>
+          <button class="btn-ghost" onclick="setPomo(5, 'Krótka przerwa (5 min)')">5 min</button>
+          <button class="btn-ghost" onclick="setPomo(15, 'Długa przerwa (15 min)')">15 min</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. WEATHER -->
+    <div id="view-weather" class="view">
+      <div class="sub-head"><h2>Pogoda na żywo</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="card" style="max-width:520px;margin:0 auto;text-align:center;">
+        <div style="font-size:16px;color:var(--muted);" id="wCity">Ładowanie...</div>
+        <div style="font-size:62px;font-weight:700;margin:8px 0;" id="wTemp">--°C</div>
+        <div style="font-size:18px;margin-bottom:18px;" id="wDesc">Sprawdzanie warunków...</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div class="list-item" style="flex-direction:column;margin:0;"><span style="color:var(--muted);font-size:12px;">Odczuwalna</span><strong id="wFeels">--°C</strong></div>
+          <div class="list-item" style="flex-direction:column;margin:0;"><span style="color:var(--muted);font-size:12px;">Wilgotność</span><strong id="wHum">--%</strong></div>
+          <div class="list-item" style="flex-direction:column;margin:0;"><span style="color:var(--muted);font-size:12px;">Wiatr</span><strong id="wWind">-- km/h</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. FOCUS AUDIO -->
+    <div id="view-focus" class="view">
+      <div class="sub-head"><h2>Focus Audio — Dźwięki Skupienia</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="card" style="max-width:640px;margin:0 auto;">
+        <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Generowane lokalnie na Twoim komputerze bez internetu — wybierz tło do nauki lub pracy:</p>
+        <div class="sound-row" style="margin-bottom:18px;">
+          <button class="sound-btn" data-snd="rain" onclick="toggleSound('rain')">🌧 Deszcz</button>
+          <button class="sound-btn" data-snd="cafe" onclick="toggleSound('cafe')">☕ Kawiarnia</button>
+          <button class="sound-btn" data-snd="ocean" onclick="toggleSound('ocean')">🌊 Ocean</button>
+          <button class="sound-btn" data-snd="fire" onclick="toggleSound('fire')">🔥 Kominek</button>
+          <button class="sound-btn" data-snd="white" onclick="toggleSound('white')">🎧 Biały szum</button>
+        </div>
+        <label style="font-size:13.5px;color:var(--muted);display:block;margin-bottom:6px;">Głośność</label>
+        <input type="range" min="1" max="30" value="10" style="width:100%;" oninput="setVolume(this.value)" />
+      </div>
+    </div>
+
+    <!-- 11. SYSTEM MONITOR -->
+    <div id="view-monitor" class="view">
+      <div class="sub-head"><h2>Monitor Systemu Windows</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="grid-2">
         <div class="card">
-          <div class="card-head"><h3>Logowanie Flint ID (api.flintos.app)</h3></div>
-          <div id="authSignedOut">
-            <input id="authEmail" type="email" class="input" placeholder="Email (np. alex@gmail.com)" />
-            <input id="authPass" type="password" class="input" placeholder="Hasło (min. 6 znaków)" />
-            <div style="display:flex;gap:8px;">
-              <button class="btn" style="flex:1;" onclick="flintAuth('login')">Zaloguj się</button>
-              <button class="btn-ghost" style="flex:1;" onclick="flintAuth('register')">Załóż konto</button>
+          <div class="card-head"><h3>Zasoby na żywo</h3></div>
+          <div class="list-item"><span>Procesor (CPU)</span><strong id="mCpu">10%</strong></div>
+          <div class="list-item"><span>Pamięć RAM</span><strong id="mRam">40%</strong></div>
+          <div class="list-item"><span>Dysk systemowy (C:)</span><strong id="mDisk">50%</strong></div>
+          <div class="list-item"><span>Bateria</span><strong id="mBatt">100%</strong></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Najcięższe procesy</h3></div>
+          <div id="procList"><p style="color:var(--muted);font-size:13.5px;">Odczytywanie procesów...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. SETTINGS -->
+    <div id="view-settings" class="view">
+      <div class="sub-head"><h2>Ustawienia Flinta</h2><button class="btn-ghost" onclick="openApp('home')">← Pulpit</button></div>
+      <div class="settings-layout">
+        <div class="card set-nav">
+          <button class="set-btn active" onclick="showSetTab('id', this)">Flint ID i Chmura</button>
+          <button class="set-btn" onclick="showSetTab('appearance', this)">Tapety i Wygląd</button>
+          <button class="set-btn" onclick="showSetTab('license', this)">Licencja Flint Pro</button>
+          <button class="set-btn" onclick="showSetTab('system', this)">Narzędzia Windows</button>
+        </div>
+        <div class="card">
+          <div id="set-id" class="set-pane">
+            <h3 style="margin-bottom:12px;">Flint ID (api.flintos.app)</h3>
+            <div id="authSignedOut">
+              <input id="authEmail" type="email" class="input" placeholder="Email (np. alex@gmail.com)" />
+              <input id="authPass" type="password" class="input" placeholder="Hasło (min. 6 znaków)" />
+              <div style="display:flex;gap:8px;">
+                <button class="btn" style="flex:1;" onclick="flintAuth('login')">Zaloguj się</button>
+                <button class="btn-ghost" style="flex:1;" onclick="flintAuth('register')">Załóż konto</button>
+              </div>
+            </div>
+            <div id="authSignedIn" style="display:none;">
+              <p style="font-size:18px;font-weight:700;" id="accNameOut"></p>
+              <p style="font-size:14px;color:var(--muted);margin:4px 0 14px;" id="accEmailOut"></p>
+              <button class="btn-ghost" onclick="signOut()">Wyloguj się</button>
+            </div>
+            <div id="authMsg" style="margin-top:12px;font-size:13.5px;"></div>
+          </div>
+
+          <div id="set-appearance" class="set-pane" style="display:none;">
+            <h3 style="margin-bottom:8px;">Tapeta Pulpitu</h3>
+            <p style="color:var(--muted);font-size:13.5px;">Wybierz styl tła aplikacji Flint na Windowsie:</p>
+            <div class="wp-grid">
+              <div class="wp-tile active" data-wp="" style="background:linear-gradient(135deg,#0f2847,#1f1638);" onclick="setWallpaper('', this)">Aurora</div>
+              <div class="wp-tile" data-wp="wp-midnight" style="background:linear-gradient(135deg,#040814,#0c1b36);" onclick="setWallpaper('wp-midnight', this)">Midnight</div>
+              <div class="wp-tile" data-wp="wp-sunset" style="background:linear-gradient(135deg,#4c1d2e,#251338);" onclick="setWallpaper('wp-sunset', this)">Sunset</div>
+              <div class="wp-tile" data-wp="wp-emerald" style="background:linear-gradient(135deg,#09332c,#0d2536);" onclick="setWallpaper('wp-emerald', this)">Emerald</div>
             </div>
           </div>
-          <div id="authSignedIn" style="display:none;">
-            <p style="font-size:16px;font-weight:700;" id="accNameOut"></p>
-            <p style="font-size:13px;color:var(--muted);margin:4px 0 14px;" id="accEmailOut"></p>
-            <button class="btn-ghost" onclick="signOut()">Wyloguj się</button>
-          </div>
-          <div id="authMsg" style="margin-top:10px;font-size:12.5px;color:var(--spark);"></div>
-        </div>
 
-        <div class="card">
-          <div class="card-head"><h3>Aktywacja klucza Flint Pro / OS</h3></div>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Wklej kupiony kod <code>FLNT-PRO-...</code> — weryfikacja online przez <code>api.flintos.app</code>.</p>
-          <input id="licInput" class="input" placeholder="FLNT-PRO-XXXXXXXX-XXXXXXXX" />
-          <button class="btn" style="width:100%;" onclick="verifyLicense()">Aktywuj Online</button>
-          <div id="licMsg" style="margin-top:10px;font-size:13px;"></div>
+          <div id="set-license" class="set-pane" style="display:none;">
+            <h3 style="margin-bottom:8px;">Aktywacja klucza Flint Pro / OS</h3>
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:12px;">Wklej kupiony kod <code>FLNT-PRO-...</code> — weryfikacja online przez <code>api.flintos.app</code>.</p>
+            <input id="licInput" class="input" placeholder="FLNT-PRO-XXXXXXXX-XXXXXXXX" />
+            <button class="btn" onclick="verifyLicense()">Aktywuj Online</button>
+            <div id="licMsg" style="margin-top:12px;font-size:14px;"></div>
+          </div>
+
+          <div id="set-system" class="set-pane" style="display:none;">
+            <h3 style="margin-bottom:12px;">Szybkie narzędzia systemu Windows</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn-ghost" onclick="launchWinTool('explorer')">Eksplorator plików</button>
+              <button class="btn-ghost" onclick="launchWinTool('terminal')">Wiersz poleceń (CMD)</button>
+              <button class="btn-ghost" onclick="launchWinTool('notepad')">Notatnik</button>
+              <button class="btn-ghost" onclick="launchWinTool('settings')">Ustawienia Windows</button>
+              <button class="btn-ghost" onclick="toggleFS()">Przełącz Pełny Ekran (F11)</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Floating macOS Bottom Dock -->
+  <!-- Spotlight Ctrl+K -->
+  <div id="spotlight" onclick="if(event.target===this) closeSpotlight()">
+    <div class="spot-box">
+      <input id="spotInput" placeholder="Szukaj aplikacji, obliczeń lub wpisz polecenie..." oninput="renderSpot()" onkeydown="if(event.key==='Escape') closeSpotlight(); if(event.key==='Enter') runFirstSpot();" />
+      <div class="spot-results" id="spotResults"></div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Dock -->
   <div class="dock-wrap">
-    <button class="dock-item" style="background:linear-gradient(135deg,#2dd4bf,#0ea5e9);" title="Home" onclick="showView('home', document.querySelectorAll('.tab-btn')[0])"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-    <button class="dock-item" style="background:linear-gradient(135deg,#fbbf24,#f97316);" title="Cloud Notes" onclick="showView('notes', document.querySelectorAll('.tab-btn')[1])"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></button>
-    <button class="dock-item" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);" title="Password Vault" onclick="showView('vault', document.querySelectorAll('.tab-btn')[2])"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
-    <button class="dock-item" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);" title="Flint ID" onclick="showView('account', document.querySelectorAll('.tab-btn')[3])"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
-    <button class="dock-item" style="background:linear-gradient(135deg,#38bdf8,#0284c7);" title="flintos.app" onclick="openWeb('https://flintos.app')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></button>
+    <button class="dock-item" style="background:linear-gradient(135deg,#2dd4bf,#0ea5e9);" title="Pulpit" onclick="openApp('home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+    <button class="dock-item" style="background:linear-gradient(135deg,#38bdf8,#2563eb);" title="Asystent AI" onclick="openApp('ai')"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></button>
+    <button class="dock-item" style="background:linear-gradient(135deg,#fbbf24,#f97316);" title="Notatki" onclick="openApp('notes')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></button>
+    <button class="dock-item" style="background:linear-gradient(135deg,#34d399,#059669);" title="Pliki" onclick="openApp('files')"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
+    <button class="dock-item" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);" title="Sejf Haseł" onclick="openApp('vault')"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+    <button class="dock-item" style="background:linear-gradient(135deg,#fb923c,#ea580c);" title="Kalkulator" onclick="openApp('calc')"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg></button>
+    <button class="dock-item" style="background:linear-gradient(135deg,#64748b,#334155);" title="Ustawienia" onclick="openApp('settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M2 12h3m14 0h3M4.9 19.1l2.1-2.1m10-10l2.1-2.1"/></svg></button>
   </div>
 
   <script>
-    const API = "https://api.flintos.app";
-    let token = localStorage.getItem("flint_win_token") || "";
-    let user = JSON.parse(localStorage.getItem("flint_win_user") || "null");
+    // Safe storage wrapper (never crashes even in restricted WebViews)
+    const memStore = {};
+    const store = {
+      get(k, fallback = "") {
+        try { const v = localStorage.getItem(k); return v !== null ? v : fallback; } catch (_) { return memStore[k] ?? fallback; }
+      },
+      set(k, v) {
+        memStore[k] = v;
+        try { localStorage.setItem(k, v); } catch (_) {}
+      },
+      del(k) {
+        delete memStore[k];
+        try { localStorage.removeItem(k); } catch (_) {}
+      }
+    };
 
-    function showView(id, btn) {
+    const API = "https://api.flintos.app";
+    let token = store.get("flint_win_token", "");
+    let user = null;
+    try { user = JSON.parse(store.get("flint_win_user", "null")); } catch (_) {}
+    let lastStats = { hostname: "Windows PC", platform: "Windows", cpu: 10, memory: 40, disk: 50, battery: 100, plugged: true, processes: [] };
+
+    // Hide boot splash smoothly
+    setTimeout(() => document.getElementById("bootSplash")?.classList.add("hide"), 450);
+
+    // CORS-free API helper (uses Python bridge when inside Windows app, falls back to fetch)
+    async function apiCall(method, path, body = null, useToken = true) {
+      const tk = useToken ? token : "";
+      if (window.pywebview?.api?.api_request) {
+        return await window.pywebview.api.api_request(method, path, body, tk);
+      }
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (tk) headers.Authorization = "Bearer " + tk;
+        const res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+      } catch (e) {
+        return { ok: false, status: 0, data: { error: String(e) } };
+      }
+    }
+
+    function openApp(id) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("view-" + id)?.classList.add("active");
-      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.app === id));
       if (id === "notes") loadNotes();
       if (id === "vault") loadVault();
+      if (id === "files") loadFiles("Desktop");
+      if (id === "weather") loadWeather();
+      if (id === "monitor") pollStats();
     }
+
     function openWeb(url) {
       if (window.pywebview?.api?.open_external) window.pywebview.api.open_external(url);
       else window.open(url, "_blank");
     }
     function toggleFS() { window.pywebview?.api?.toggle_fullscreen?.(); }
     function quitFlint() { window.pywebview?.api?.quit_app?.(); }
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "F11") { e.preventDefault(); toggleFS(); }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); document.getElementById("quickInput")?.focus(); }
-    });
+    function launchWinTool(t) { window.pywebview?.api?.launch_windows_tool?.(t); }
 
+    // Wallpaper
+    function setWallpaper(cls, el) {
+      document.body.className = cls;
+      store.set("flint_wp", cls);
+      document.querySelectorAll(".wp-tile").forEach(t => t.classList.toggle("active", t.dataset.wp === cls));
+    }
+    const savedWp = store.get("flint_wp", "");
+    if (savedWp) setWallpaper(savedWp);
+
+    function showSetTab(id, btn) {
+      document.querySelectorAll(".set-pane").forEach(p => p.style.display = "none");
+      document.getElementById("set-" + id).style.display = "block";
+      document.querySelectorAll(".set-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    // Clock & Greeting
     function tick() {
       const d = new Date();
       document.getElementById("clockPill").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -393,156 +724,362 @@
     }
     setInterval(tick, 1000); tick();
 
+    // Non-blocking System Stats
     function setRing(id, pct) {
       const el = document.getElementById(id);
       if (el) el.setAttribute("stroke-dashoffset", String(176 - (176 * Math.max(0, Math.min(100, pct))) / 100));
     }
-
-    async function pollWindowsStats() {
+    async function pollStats() {
       if (!window.pywebview?.api?.get_system_stats) return;
       try {
         const s = await window.pywebview.api.get_system_stats();
+        lastStats = s;
         document.getElementById("hostChip").textContent = `● ${s.hostname} · ${s.platform}`;
         document.getElementById("topBatt").textContent = `${s.battery}%${s.plugged ? " ⚡" : ""}`;
         document.getElementById("lblBatt").textContent = `${s.battery}% Bateria`;
-        document.getElementById("lblRam").textContent = `${s.memory}% Pamięć`;
-        document.getElementById("lblCpu").textContent = `${s.cpu}% Procesor`;
+        document.getElementById("lblRam").textContent = `${s.memory}% RAM`;
+        document.getElementById("lblCpu").textContent = `${s.cpu}% CPU`;
         setRing("ringBatt", s.battery); setRing("ringRam", s.memory); setRing("ringCpu", s.cpu);
+        document.getElementById("mCpu").textContent = s.cpu + "%";
+        document.getElementById("mRam").textContent = s.memory + "%";
+        document.getElementById("mDisk").textContent = (s.disk ?? 50) + "%";
+        document.getElementById("mBatt").textContent = `${s.battery}% ${s.plugged ? "(Podłączono)" : ""}`;
+        const pl = document.getElementById("procList");
+        if (s.processes && s.processes.length) {
+          pl.innerHTML = "";
+          s.processes.forEach(p => {
+            const row = document.createElement("div"); row.className = "list-item";
+            const a = document.createElement("span"); a.textContent = p.name;
+            const b = document.createElement("strong"); b.textContent = p.mem + "% RAM";
+            row.appendChild(a); row.appendChild(b); pl.appendChild(row);
+          });
+        }
       } catch (_) {}
     }
-    setInterval(pollWindowsStats, 2500);
-    window.addEventListener("pywebviewready", pollWindowsStats);
+    setInterval(pollStats, 3500);
+    window.addEventListener("pywebviewready", () => { pollStats(); loadWeather(); });
+
+    // Weather
+    async function loadWeather() {
+      let w = { city: "Lokalnie", temp_c: "18", feels_c: "17", humidity: "52", wind_kmph: "10", desc: "Pogodnie" };
+      if (window.pywebview?.api?.get_weather) {
+        try { w = await window.pywebview.api.get_weather(); } catch (_) {}
+      }
+      document.getElementById("homeWeatherCity").textContent = w.city;
+      document.getElementById("homeWeatherTemp").textContent = w.temp_c + "°C";
+      document.getElementById("homeWeatherDesc").textContent = w.desc;
+      document.getElementById("wCity").textContent = w.city;
+      document.getElementById("wTemp").textContent = w.temp_c + "°C";
+      document.getElementById("wDesc").textContent = w.desc;
+      document.getElementById("wFeels").textContent = w.feels_c + "°C";
+      document.getElementById("wHum").textContent = w.humidity + "%";
+      document.getElementById("wWind").textContent = w.wind_kmph + " km/h";
+    }
+
+    // Quick Search & Spotlight
+    const APPS = [
+      { id: "home", name: "Pulpit", keys: "home pulpit start" },
+      { id: "ai", name: "Asystent AI", keys: "ai chat asystent pomoc" },
+      { id: "notes", name: "Notatki (Flint Cloud)", keys: "notatki notes tekst" },
+      { id: "tasks", name: "Zadania", keys: "zadania tasks todo" },
+      { id: "vault", name: "Sejf Haseł (Vault)", keys: "sejf hasla vault password" },
+      { id: "files", name: "Pliki na komputerze", keys: "pliki files folder pulpit" },
+      { id: "calc", name: "Kalkulator", keys: "kalkulator calc licz" },
+      { id: "timer", name: "Zegar i Pomodoro", keys: "pomodoro timer zegar stoper" },
+      { id: "weather", name: "Pogoda", keys: "pogoda weather" },
+      { id: "focus", name: "Focus Audio (Dźwięki)", keys: "focus deszcz rain dzwiek" },
+      { id: "monitor", name: "Monitor Systemu PC", keys: "monitor cpu ram procesy" },
+      { id: "settings", name: "Ustawienia i Flint ID", keys: "ustawienia settings konto tapeta licencja" }
+    ];
+
+    function safeMath(expr) {
+      if (!/^[0-9+\-*/().\s%]+$/.test(expr)) return null;
+      try { const v = Function("return (" + expr + ")")(); return Number.isFinite(v) ? v : null; } catch (_) { return null; }
+    }
 
     function runQuick() {
       const val = document.getElementById("quickInput").value.trim();
       const out = document.getElementById("quickOut");
       if (!val) return;
-      out.style.display = "block";
-      if (/^[0-9+\-*/().\s]+$/.test(val)) {
-        try { out.textContent = `= ${Function("return (" + val + ")")()}`; return; } catch (_) {}
-      }
-      if (val.toLowerCase() === "rain") { toggleSound("rain", document.getElementById("sndRain")); out.textContent = "Włączono dźwięk deszczu."; return; }
-      if (val.toLowerCase() === "notes") { showView("notes", document.querySelectorAll(".tab-btn")[1]); out.style.display = "none"; return; }
-      if (val.toLowerCase() === "vault") { showView("vault", document.querySelectorAll(".tab-btn")[2]); out.style.display = "none"; return; }
-      out.textContent = `Flint: wykonano polecenie „${val}” lokalnie na Windows.`;
+      const calc = safeMath(val);
+      if (calc !== null) { out.style.display = "block"; out.textContent = `${val} = ${calc}`; return; }
+      const low = val.toLowerCase();
+      if (low.includes("deszcz") || low === "rain") { toggleSound("rain"); out.style.display = "block"; out.textContent = "Przełączono dźwięk deszczu."; return; }
+      const found = APPS.find(a => a.name.toLowerCase().includes(low) || a.keys.includes(low));
+      if (found) { openApp(found.id); out.style.display = "none"; return; }
+      openApp("ai");
+      sendAI(val);
     }
 
-    let tasks = JSON.parse(localStorage.getItem("flint_win_tasks") || "[]");
-    function renderTasks() {
-      const el = document.getElementById("tasksList");
-      el.innerHTML = "";
-      if (!tasks.length) { const p = document.createElement("p"); p.style.fontSize = "12.5px"; p.style.color = "var(--muted)"; p.textContent = "Wszystko zrobione! Dodaj zadanie powyżej."; el.appendChild(p); return; }
-      tasks.forEach((t, i) => {
-        const row = document.createElement("div"); row.className = "list-item";
-        const span = document.createElement("span"); span.textContent = t;
-        const del = document.createElement("button"); del.className = "btn-ghost"; del.style.padding = "4px 10px"; del.textContent = "✓";
-        del.onclick = () => { tasks.splice(i, 1); localStorage.setItem("flint_win_tasks", JSON.stringify(tasks)); renderTasks(); };
-        row.appendChild(span); row.appendChild(del); el.appendChild(row);
+    function openSpotlight() {
+      document.getElementById("spotlight").classList.add("open");
+      const inp = document.getElementById("spotInput");
+      inp.value = ""; inp.focus(); renderSpot();
+    }
+    function closeSpotlight() { document.getElementById("spotlight").classList.remove("open"); }
+    function renderSpot() {
+      const q = document.getElementById("spotInput").value.trim().toLowerCase();
+      const res = document.getElementById("spotResults");
+      res.innerHTML = "";
+      const calc = safeMath(q);
+      if (calc !== null) {
+        const d = document.createElement("div"); d.className = "spot-item";
+        d.textContent = `= ${calc}`; res.appendChild(d); return;
+      }
+      APPS.filter(a => !q || a.name.toLowerCase().includes(q) || a.keys.includes(q)).slice(0, 7).forEach(a => {
+        const d = document.createElement("div"); d.className = "spot-item";
+        d.innerHTML = `<span>${a.name}</span><span style="opacity:0.6;font-size:12px;">Otwórz ↵</span>`;
+        d.onclick = () => { closeSpotlight(); openApp(a.id); };
+        res.appendChild(d);
       });
     }
-    function addTask() {
-      const inp = document.getElementById("taskInput");
+    function runFirstSpot() {
+      const first = document.querySelector("#spotResults .spot-item");
+      if (first && first.onclick) first.onclick();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "F11") { e.preventDefault(); toggleFS(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSpotlight(); }
+      if (e.key === "Escape") closeSpotlight();
+    });
+
+    // AI Assistant
+    function appendChat(role, text) {
+      const box = document.getElementById("chatBox");
+      const b = document.createElement("div"); b.className = "bubble " + role; b.textContent = text;
+      box.appendChild(b); box.scrollTop = box.scrollHeight;
+    }
+    appendChat("ai", "Cześć! Jestem Flint na Windowsie. Mogę policzyć równanie, wygenerować silne hasło, sprawdzić stan komputera, włączyć dźwięk deszczu albo otworzyć dowolną aplikację.");
+
+    function genPass(len = 18) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+      let out = "";
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function sendAI(preset) {
+      const inp = document.getElementById("aiInput");
+      const q = (preset || inp.value).trim();
+      if (!q) return;
+      if (!preset) inp.value = "";
+      appendChat("user", q);
+      const low = q.toLowerCase();
+      const calc = safeMath(q);
+      if (calc !== null) return appendChat("ai", `Wynik: ${calc}`);
+      if (low.includes("hasł") || low.includes("hasl") || low.includes("pass")) return appendChat("ai", `Oto mocne hasło: ${genPass(20)} (możesz je zapisać w zakładce Sejf).`);
+      if (low.includes("stan") || low.includes("cpu") || low.includes("ram")) return appendChat("ai", `Komputer ${lastStats.hostname}: CPU ${lastStats.cpu}%, RAM ${lastStats.memory}%, Dysk ${lastStats.disk ?? 50}%, Bateria ${lastStats.battery}%.`);
+      if (low.includes("deszcz") || low.includes("rain")) { toggleSound("rain"); return appendChat("ai", "Przełączyłem dźwięk deszczu w Focus Audio."); }
+      if (low.includes("godzin") || low.includes("czas")) return appendChat("ai", `Jest teraz ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`);
+      appendChat("ai", `Przyjąłem: „${q}”. Możesz też użyć Ctrl+K, żeby błyskawicznie przeskoczyć do Notatek, Plików, Sejfu lub Kalkulatora.`);
+    }
+
+    // Tasks
+    let tasks = [];
+    try { tasks = JSON.parse(store.get("flint_win_tasks", "[]")); } catch (_) {}
+    function renderTasks() {
+      ["homeTasksList", "fullTasksList"].forEach(cid => {
+        const el = document.getElementById(cid); if (!el) return;
+        el.innerHTML = "";
+        const slice = cid === "homeTasksList" ? tasks.slice(0, 4) : tasks;
+        if (!slice.length) { el.innerHTML = `<p style="font-size:13px;color:var(--muted);">Wszystko zrobione! Dodaj nowe zadanie powyżej.</p>`; return; }
+        slice.forEach((t, i) => {
+          const row = document.createElement("div"); row.className = "list-item";
+          const sp = document.createElement("span"); sp.textContent = t;
+          const del = document.createElement("button"); del.className = "btn-ghost"; del.style.padding = "4px 10px"; del.textContent = "✓";
+          del.onclick = () => { tasks.splice(i, 1); store.set("flint_win_tasks", JSON.stringify(tasks)); renderTasks(); };
+          row.appendChild(sp); row.appendChild(del); el.appendChild(row);
+        });
+      });
+    }
+    function addTask(inputId) {
+      const inp = document.getElementById(inputId);
       if (!inp.value.trim()) return;
       tasks.unshift(inp.value.trim()); inp.value = "";
-      localStorage.setItem("flint_win_tasks", JSON.stringify(tasks));
+      store.set("flint_win_tasks", JSON.stringify(tasks));
       renderTasks();
     }
     renderTasks();
 
-    let actx = null, node = null, activeSnd = null;
-    function toggleSound(type, btn) {
-      document.querySelectorAll(".sound-btn").forEach(b => b.classList.remove("active"));
-      if (node) { try { node.stop(); } catch (_) {} node = null; }
-      if (activeSnd === type) { activeSnd = null; return; }
-      activeSnd = type; if (btn) btn.classList.add("active");
-      actx = actx || new AudioContext();
-      const buf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
-      const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
-      const f = actx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = type === "rain" ? 650 : type === "cafe" ? 380 : 1100;
-      const g = actx.createGain(); g.gain.value = 0.08;
-      src.connect(f); f.connect(g); g.connect(actx.destination); src.start(); node = src;
-    }
-
-    function renderAuth() {
-      const out = document.getElementById("authSignedOut"), inn = document.getElementById("authSignedIn");
-      if (token && user) {
-        out.style.display = "none"; inn.style.display = "block";
-        document.getElementById("accNameOut").textContent = `${user.name} (${(user.edition || "free").toUpperCase()})`;
-        document.getElementById("accEmailOut").textContent = user.email;
-      } else { out.style.display = "block"; inn.style.display = "none"; }
-    }
-    renderAuth();
-
-    async function flintAuth(mode) {
-      const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPass").value, msg = document.getElementById("authMsg");
-      msg.textContent = "Łączenie z api.flintos.app…";
-      try {
-        const res = await fetch(`${API}/api/auth/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, name: email.split("@")[0], device_name: document.getElementById("hostChip").textContent, platform: "Windows" }) });
-        const data = await res.json();
-        if (!res.ok) { msg.style.color = "#ff453a"; msg.textContent = data.error || "Błąd logowania"; return; }
-        token = data.token; user = data.user;
-        localStorage.setItem("flint_win_token", token); localStorage.setItem("flint_win_user", JSON.stringify(user));
-        msg.style.color = "#34c759"; msg.textContent = "✓ Zalogowano i zsynchronizowano z Flint Cloud!";
-        renderAuth();
-      } catch (_) { msg.style.color = "#ff453a"; msg.textContent = "Brak połączenia z api.flintos.app"; }
-    }
-    function signOut() { token = ""; user = null; localStorage.removeItem("flint_win_token"); localStorage.removeItem("flint_win_user"); renderAuth(); }
-
+    // Notes (Local + Cloud)
+    let localNotes = [];
+    try { localNotes = JSON.parse(store.get("flint_local_notes", "[]")); } catch (_) {}
     async function loadNotes() {
-      if (!token) return;
       const list = document.getElementById("notesList");
-      const res = await fetch(`${API}/api/cloud/notes`, { headers: { Authorization: "Bearer " + token } });
-      if (!res.ok) return;
-      const data = await res.json(); list.innerHTML = "";
-      (data.notes || []).forEach(n => {
+      let items = [...localNotes];
+      if (token) {
+        const r = await apiCall("GET", "/api/cloud/notes");
+        if (r.ok && r.data.notes) items = r.data.notes;
+      }
+      list.innerHTML = "";
+      if (!items.length) { list.innerHTML = `<p style="color:var(--muted);font-size:13.5px;">Brak notatek — dodaj pierwszą po lewej.</p>`; return; }
+      items.forEach((n, idx) => {
         const row = document.createElement("div"); row.className = "list-item";
         const box = document.createElement("div");
         const t = document.createElement("div"); t.style.fontWeight = "700"; t.textContent = n.title;
         const c = document.createElement("div"); c.style.color = "var(--muted)"; c.textContent = n.content;
         box.appendChild(t); box.appendChild(c);
         const del = document.createElement("button"); del.className = "btn-ghost"; del.textContent = "Usuń";
-        del.onclick = async () => { await fetch(`${API}/api/cloud/notes?id=${n.id}`, { method: "DELETE", headers: { Authorization: "Bearer " + token } }); loadNotes(); };
+        del.onclick = async () => {
+          if (token && n.id) await apiCall("DELETE", `/api/cloud/notes?id=${n.id}`);
+          else { localNotes.splice(idx, 1); store.set("flint_local_notes", JSON.stringify(localNotes)); }
+          loadNotes();
+        };
         row.appendChild(box); row.appendChild(del); list.appendChild(row);
       });
     }
-    async function saveCloudNote() {
-      if (!token) return alert("Najpierw zaloguj się w zakładce Flint ID.");
+    async function saveNote() {
       const title = document.getElementById("noteTitle").value.trim(), content = document.getElementById("noteContent").value.trim();
       if (!title || !content) return;
-      await fetch(`${API}/api/cloud/notes`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ title, content }) });
-      document.getElementById("noteTitle").value = ""; document.getElementById("noteContent").value = ""; loadNotes();
+      if (token) await apiCall("POST", "/api/cloud/notes", { title, content });
+      else { localNotes.unshift({ title, content }); store.set("flint_local_notes", JSON.stringify(localNotes)); }
+      document.getElementById("noteTitle").value = ""; document.getElementById("noteContent").value = "";
+      loadNotes();
     }
+
+    // Vault (Local + Cloud)
+    let localVault = [];
+    try { localVault = JSON.parse(store.get("flint_local_vault", "[]")); } catch (_) {}
+    function fillGeneratedPass() { document.getElementById("vSecret").value = genPass(20); }
     async function loadVault() {
-      if (!token) return;
       const list = document.getElementById("vaultList");
-      const res = await fetch(`${API}/api/cloud/vault`, { headers: { Authorization: "Bearer " + token } });
-      if (!res.ok) return;
-      const data = await res.json(); list.innerHTML = "";
-      (data.items || []).forEach(it => {
+      let items = [...localVault];
+      if (token) {
+        const r = await apiCall("GET", "/api/cloud/vault");
+        if (r.ok && r.data.items) items = r.data.items;
+      }
+      list.innerHTML = "";
+      if (!items.length) { list.innerHTML = `<p style="color:var(--muted);font-size:13.5px;">Sejf jest pusty — zapisz pierwsze hasło po lewej.</p>`; return; }
+      items.forEach(it => {
         const row = document.createElement("div"); row.className = "list-item";
         const box = document.createElement("div");
         const s = document.createElement("div"); s.style.fontWeight = "700"; s.textContent = it.site;
         const u = document.createElement("div"); u.style.color = "var(--muted)"; u.textContent = it.username;
         box.appendChild(s); box.appendChild(u);
-        const cp = document.createElement("button"); cp.className = "btn-ghost"; cp.textContent = "Kopiuj hasło";
-        cp.onclick = () => navigator.clipboard.writeText(it.secret);
+        const cp = document.createElement("button"); cp.className = "btn-ghost"; cp.textContent = "Kopiuj";
+        cp.onclick = () => { navigator.clipboard?.writeText(it.secret); cp.textContent = "Skopiowano ✓"; setTimeout(() => cp.textContent = "Kopiuj", 1500); };
         row.appendChild(box); row.appendChild(cp); list.appendChild(row);
       });
     }
     async function saveVault() {
-      if (!token) return alert("Najpierw zaloguj się w zakładce Flint ID.");
       const site = document.getElementById("vSite").value.trim(), username = document.getElementById("vUser").value.trim(), secret = document.getElementById("vSecret").value;
       if (!site || !username || !secret) return;
-      await fetch(`${API}/api/cloud/vault`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ site, username, secret }) });
-      document.getElementById("vSite").value = ""; document.getElementById("vUser").value = ""; document.getElementById("vSecret").value = ""; loadVault();
+      if (token) await apiCall("POST", "/api/cloud/vault", { site, username, secret });
+      else { localVault.unshift({ site, username, secret }); store.set("flint_local_vault", JSON.stringify(localVault)); }
+      document.getElementById("vSite").value = ""; document.getElementById("vUser").value = ""; document.getElementById("vSecret").value = "";
+      loadVault();
     }
+
+    // Real Windows Files Explorer
+    async function loadFiles(folder) {
+      const list = document.getElementById("filesList");
+      const fp = document.getElementById("filesPath");
+      if (!window.pywebview?.api?.list_files) { list.innerHTML = `<p style="color:var(--muted);">Podgląd plików działa w aplikacji Flint na Windows.</p>`; return; }
+      const res = await window.pywebview.api.list_files(folder);
+      fp.textContent = res.folder || folder;
+      list.innerHTML = "";
+      if (!res.items || !res.items.length) { list.innerHTML = `<p style="color:var(--muted);">Folder jest pusty.</p>`; return; }
+      res.items.forEach(it => {
+        const row = document.createElement("div"); row.className = "list-item";
+        const left = document.createElement("span"); left.textContent = (it.is_dir ? "📁 " : "📄 ") + it.name;
+        const btn = document.createElement("button"); btn.className = "btn-ghost"; btn.textContent = "Otwórz";
+        btn.onclick = () => window.pywebview.api.open_path(it.path);
+        row.appendChild(left); row.appendChild(btn); list.appendChild(row);
+      });
+    }
+
+    // Calculator
+    let calcExpr = "";
+    function calcPush(c) { calcExpr += c; document.getElementById("calcScreen").textContent = calcExpr || "0"; }
+    function calcClear() { calcExpr = ""; document.getElementById("calcScreen").textContent = "0"; }
+    function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById("calcScreen").textContent = calcExpr || "0"; }
+    function calcEval() {
+      const v = safeMath(calcExpr);
+      calcExpr = v !== null ? String(Math.round(v * 1e8) / 1e8) : "";
+      document.getElementById("calcScreen").textContent = calcExpr || "Błąd";
+    }
+
+    // Pomodoro
+    let pomoSec = 1500, pomoTimer = null;
+    function renderPomo() {
+      const m = String(Math.floor(pomoSec / 60)).padStart(2, "0");
+      const s = String(pomoSec % 60).padStart(2, "0");
+      document.getElementById("pomoClock").textContent = `${m}:${s}`;
+    }
+    function setPomo(mins, label) {
+      clearInterval(pomoTimer); pomoTimer = null;
+      pomoSec = mins * 60;
+      document.getElementById("pomoLabel").textContent = label;
+      document.getElementById("pomoToggleBtn").textContent = "Start";
+      renderPomo();
+    }
+    function togglePomo() {
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; document.getElementById("pomoToggleBtn").textContent = "Start"; return; }
+      document.getElementById("pomoToggleBtn").textContent = "Pauza";
+      pomoTimer = setInterval(() => {
+        if (pomoSec > 0) { pomoSec--; renderPomo(); }
+        else { clearInterval(pomoTimer); pomoTimer = null; document.getElementById("pomoToggleBtn").textContent = "Koniec!"; }
+      }, 1000);
+    }
+
+    // Focus Audio
+    let actx = null, sndNode = null, gainNode = null, activeSnd = null, vol = 0.1;
+    function setVolume(v) { vol = Number(v) / 100; if (gainNode) gainNode.gain.value = vol; }
+    function toggleSound(type) {
+      document.querySelectorAll(".sound-btn").forEach(b => b.classList.remove("active"));
+      if (sndNode) { try { sndNode.stop(); } catch (_) {} sndNode = null; }
+      if (activeSnd === type) { activeSnd = null; document.getElementById("topSoundBtn").textContent = "Focus"; return; }
+      activeSnd = type;
+      document.querySelectorAll(`.sound-btn[data-snd="${type}"]`).forEach(b => b.classList.add("active"));
+      document.getElementById("topSoundBtn").textContent = "Focus: ON";
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const buf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+      const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = actx.createBiquadFilter(); f.type = "lowpass";
+      f.frequency.value = { rain: 650, cafe: 380, ocean: 1100, fire: 280, white: 4000 }[type] || 700;
+      gainNode = actx.createGain(); gainNode.gain.value = vol;
+      src.connect(f); f.connect(gainNode); gainNode.connect(actx.destination); src.start(); sndNode = src;
+    }
+
+    // Auth & License
+    function renderAuth() {
+      const out = document.getElementById("authSignedOut"), inn = document.getElementById("authSignedIn");
+      const homeSt = document.getElementById("homeAuthStatus");
+      if (token && user) {
+        out.style.display = "none"; inn.style.display = "block";
+        document.getElementById("accNameOut").textContent = `${user.name} (${(user.edition || "free").toUpperCase()})`;
+        document.getElementById("accEmailOut").textContent = user.email;
+        homeSt.textContent = `✓ Zalogowano jako ${user.name} (${user.email})`;
+        homeSt.style.color = "#6ee794";
+      } else {
+        out.style.display = "block"; inn.style.display = "none";
+        homeSt.textContent = "Zaloguj się przez Flint ID, aby włączyć chmurę.";
+        homeSt.style.color = "var(--muted)";
+      }
+    }
+    renderAuth();
+
+    async function flintAuth(mode) {
+      const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPass").value, msg = document.getElementById("authMsg");
+      msg.style.color = "var(--muted)"; msg.textContent = "Łączenie z api.flintos.app…";
+      const r = await apiCall("POST", `/api/auth/${mode}`, { email, password, name: email.split("@")[0], device_name: lastStats.hostname, platform: "Windows" }, false);
+      if (!r.ok) { msg.style.color = "var(--red)"; msg.textContent = r.data?.error || "Błąd logowania"; return; }
+      token = r.data.token; user = r.data.user;
+      store.set("flint_win_token", token); store.set("flint_win_user", JSON.stringify(user));
+      msg.style.color = "var(--green)"; msg.textContent = "✓ Zalogowano i zsynchronizowano z Flint Cloud!";
+      renderAuth();
+    }
+    function signOut() { token = ""; user = null; store.del("flint_win_token"); store.del("flint_win_user"); renderAuth(); }
+
     async function verifyLicense() {
       const key = document.getElementById("licInput").value.trim(), msg = document.getElementById("licMsg");
-      const res = await fetch(`${API}/api/license/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-      const data = await res.json();
-      msg.style.color = data.valid && data.active ? "#34c759" : "#ff453a";
-      msg.textContent = data.valid && data.active ? `✓ Aktywowano ${data.edition.toUpperCase()} (${data.key})` : `✕ ${data.reason || "Klucz nieaktywny"}`;
+      msg.style.color = "var(--muted)"; msg.textContent = "Sprawdzanie klucza w api.flintos.app…";
+      const r = await apiCall("POST", "/api/license/verify", { key }, false);
+      const d = r.data || {};
+      msg.style.color = d.valid && d.active ? "var(--green)" : "var(--red)";
+      msg.textContent = d.valid && d.active ? `✓ Aktywowano ${String(d.edition || "PRO").toUpperCase()} (${d.key})` : `✕ ${d.reason || d.error || "Klucz nieaktywny"}`;
     }
   </script>
 </body>
