@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Flint 1.0 for Windows — Native Edge WebView2 Desktop Workspace
+Flint 1.0 for Windows — Fullscreen Native Edge WebView2 Workspace
 Connects to https://api.flintos.app for Flint ID, Cloud Notes, Password Vault,
 Device Sync, and Online License Activation.
 """
@@ -28,6 +28,9 @@ def resource_path(relative: str) -> Path:
 class FlintWindowsBridge:
     """Exposed to the Flint UI via window.pywebview.api"""
 
+    def __init__(self):
+        self.window = None
+
     def get_system_stats(self) -> dict:
         hostname = socket.gethostname() or "Windows PC"
         cpu = psutil.cpu_percent(interval=0.1) if psutil else 12
@@ -48,6 +51,18 @@ class FlintWindowsBridge:
             "plugged": plugged,
         }
 
+    def toggle_fullscreen(self) -> bool:
+        if self.window:
+            self.window.toggle_fullscreen()
+            return True
+        return False
+
+    def quit_app(self) -> bool:
+        if self.window:
+            self.window.destroy()
+            return True
+        return False
+
     def open_external(self, url: str) -> bool:
         if isinstance(url, str) and (url.startswith("https://") or url.startswith("http://")):
             webbrowser.open(url)
@@ -61,15 +76,14 @@ def main():
         raise SystemExit(f"Missing UI entrypoint: {ui_index}")
 
     bridge = FlintWindowsBridge()
-    webview.create_window(
+    win = webview.create_window(
         title="Flint 1.0",
         url=ui_index.as_uri(),
         js_api=bridge,
-        width=1240,
-        height=800,
-        min_size=(900, 620),
-        background_color="#0b0e17",
+        fullscreen=True,
+        background_color="#090c14",
     )
+    bridge.window = win
     webview.start(debug=os.environ.get("FLINT_DEBUG") == "1")
 
 
