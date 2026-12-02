@@ -7,4 +7,15 @@ DerivedData/
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 .netrc
 .venv-tts/
-.venv-tts/
+CrossPlatform/target/
+CrossPlatform/.jarvis-local/
+OperatingSystem/target/
+OperatingSystem/build/
+OperatingSystem/dist/
+*.dmg
+*.img
+*.iso
+*.zip
+*.db
+__pycache__/
+*.pyc
